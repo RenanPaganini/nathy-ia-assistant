@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --border: 214 32% 91%;
+  --background: 0 0% 100%;
+  --foreground: 214 40% 10%;
+  --muted: 214 14% 94%;
+  --muted-foreground: 215 13% 34%;
+  --accent: 214 94% 60%;
+  --primary:  214 94% 60%;
+  --button: 122 73% 52%;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground;
+}
+
+html {
+  scroll-behavior: smooth;
+}
