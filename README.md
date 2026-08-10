@@ -11,7 +11,7 @@ npm install
 Create a `.env.local` file:
 
 ```
-NEXT_PUBLIC_GEMINI_API_KEY=your_api_key_here
+GEMINI_API_KEY=your_api_key_here
 ```
 
 ## Development
@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```bash
 npm run build
-npm run start
+npm run start 
 ```
 
 ## Features
