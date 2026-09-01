@@ -40,8 +40,8 @@ export function useAgent() {
     setIsStreaming,
     createConversation,
     updateConversationTitle,
-    agentPrompt,
-    setAgentPrompt,
+    userInstructions,
+    setUserInstructions,
   } = useChatStore();
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
@@ -100,7 +100,6 @@ export function useAgent() {
         });
         return;
       }
-
       const aiMsgId = uuidv4();
       const aiMsg: Message = {
         id: aiMsgId,
@@ -115,20 +114,18 @@ export function useAgent() {
 
       try {
         const options = {
-          systemPrompt: agentPrompt,
+          userInstructions,
         };
-
-        try {
-          // eslint-disable-next-line no-console
-          console.log('AI options:', options);
-          // eslint-disable-next-line no-console
-          console.log('Sending messages to AI (conversation):', currentCid, messagesToSend.map((m) => ({ role: m.role, len: m.content?.length ?? 0 })));
-        } catch {}
 
         await streamAIResponse(
           messagesToSend,
-          (chunk) => {
-            appendToLastMessage(currentCid, chunk);
+          {
+            onChunk: (chunk) => {
+              appendToLastMessage(currentCid, chunk);
+            },
+            onError: (message) => {
+              appendToLastMessage(currentCid, `\n\n_[Error: ${message}]_`);
+            },
           },
           options
         );
@@ -150,7 +147,7 @@ export function useAgent() {
       appendToLastMessage,
       updateLastMessage,
       setIsStreaming,
-      agentPrompt,
+      userInstructions,
     ]
   );
 
@@ -158,7 +155,7 @@ export function useAgent() {
     activeConversation,
     handleSendMessage,
     isStreaming,
-    agentPrompt,
-    setAgentPrompt,
+    userInstructions,
+    setUserInstructions,
   };
 }

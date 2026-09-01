@@ -19,7 +19,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
   return (
     <div className={cn('flex flex-col mb-4', isUser ? 'items-end' : 'items-start')}>
       <div className="flex items-center gap-2 mb-1 px-1">
-        <Badge className={isUser ? 'bg-blue-600 text-white' : 'bg-green-700 text-white'}>
+        <Badge className={isUser ? 'bg-primary text-white' : 'bg-muted text-foreground'}>
           {isUser ? 'You' : 'Nathy AI'}
         </Badge>
       </div>
@@ -27,13 +27,13 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       <div className={cn(
         'max-w-[80%] rounded-2xl px-4 py-3 text-sm break-words whitespace-pre-wrap',
         isUser 
-          ? 'bg-primary text-white rounded-br-md' 
-          : 'bg-green-600 text-white rounded-bl-md'
+          ? 'bg-primary text-white rounded-br-md'
+          : 'bg-muted text-foreground rounded-bl-md'
       )}>
         {message.content}
         {!isUser && message.content.length > 0 && (
           <div className="flex gap-2 mt-2 pt-2">
-            <button onClick={handleCopy} className="p-1 hover:bg-white/10 rounded">
+            <button onClick={handleCopy} className="p-1 hover:bg-foreground/10 rounded">
               <Copy size={14} />
             </button>
           </div>

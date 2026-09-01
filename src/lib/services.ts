@@ -1,12 +1,18 @@
 import type { Message } from "@/src/lib/types";
 
 interface StreamOptions {
-  systemPrompt?: string;
+  userInstructions?: string;
+}
+
+interface StreamCallbacks {
+  onChunk: (chunk: string) => void;
+  onDone?: () => void;
+  onError?: (message: string) => void;
 }
 
 export async function streamAIResponse(
   messages: Message[],
-  onChunk: (chunk: string) => void,
+  callbacks: StreamCallbacks,
   options?: StreamOptions
 ) {
   const response = await fetch('/api/chat', {
@@ -16,7 +22,7 @@ export async function streamAIResponse(
     },
     body: JSON.stringify({
       messages,
-      systemPrompt: options?.systemPrompt,
+      userInstructions: options?.userInstructions,
     }),
   });
 
@@ -40,11 +46,33 @@ export async function streamAIResponse(
     }
 
     buffer += decoder.decode(value, { stream: true });
-    const text = buffer;
-    buffer = '';
 
-    if (text) {
-      onChunk(text);
+    const segments = buffer.split('\n\n');
+    buffer = segments.pop() ?? '';
+
+    for (const segment of segments) {
+      const line = segment.trim();
+      if (!line.startsWith('data:')) continue;
+
+      const payload = line.slice('data:'.length).trim();
+      if (!payload) continue;
+
+      let event: { type: string; text?: string; message?: string };
+      try {
+        event = JSON.parse(payload);
+      } catch {
+        continue;
+      }
+
+      if (event.type === 'chunk' && event.text) {
+        callbacks.onChunk(event.text);
+      } else if (event.type === 'done') {
+        callbacks.onDone?.();
+        return;
+      } else if (event.type === 'error') {
+        callbacks.onError?.(event.message ?? 'Stream failed.');
+        return;
+      }
     }
   }
 }

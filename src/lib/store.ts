@@ -4,14 +4,14 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 import type { Message, Conversation } from '@/src/lib/types';
-import { DEFAULT_AGENT_PROMPT, saveAgentPrompt } from '@/src/config/agentPrompt';
+
 
 interface ChatState {
   conversations: Conversation[];
   activeConversationId: string | null;
   isStreaming: boolean;
-  agentPrompt: string;
-  
+  userInstructions: string;
+
   createConversation: () => string;
   setActiveConversation: (id: string) => void;
   addMessage: (conversationId: string, message: Message) => void;
@@ -20,7 +20,7 @@ interface ChatState {
   updateConversationTitle: (conversationId: string, title: string) => void;
   setIsStreaming: (status: boolean) => void;
   deleteConversation: (id: string) => void;
-  setAgentPrompt: (prompt: string) => void;
+  setUserInstructions: (text: string) => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -29,7 +29,7 @@ export const useChatStore = create<ChatState>()(
       conversations: [],
       activeConversationId: null,
       isStreaming: false,
-      agentPrompt: DEFAULT_AGENT_PROMPT,
+      userInstructions: '',
 
       createConversation: () => {
         const id = uuidv4();
@@ -89,14 +89,7 @@ export const useChatStore = create<ChatState>()(
         ),
       })),
 
-      setAgentPrompt: (prompt) => {
-        try {
-          // eslint-disable-next-line no-console
-          console.log('Saving agent prompt:', prompt);
-        } catch {}
-        saveAgentPrompt(prompt);
-        set({ agentPrompt: prompt });
-      },
+      setUserInstructions: (text) => set({ userInstructions: text }),
 
       setIsStreaming: (status) => set({ isStreaming: status }),
 

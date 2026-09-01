@@ -16,8 +16,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     
     const variantStyles = {
       primary: 'bg-primary text-white hover:bg-primary/90 focus:ring-primary',
-      outline: 'border border-border text-foreground hover:bg-accent focus:ring-accent',
-      ghost: 'text-foreground hover:bg-muted focus:ring-accent',
+      outline: 'border border-border text-foreground hover:bg-accent focus:ring-primary',
+      ghost: 'text-foreground hover:bg-muted focus:ring-primary',
     };
 
     const sizeStyles = {

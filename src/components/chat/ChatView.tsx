@@ -7,7 +7,6 @@ import { ChatInput } from '@/src/components/chat/ChatInput';
 import { TypingIndicator } from '@/src/components/chat/TypingIndicator';
 import { Button } from '@/src/components/ui/Button';
 import { useChatStore } from '@/src/lib/store';
-import { DEFAULT_AGENT_PROMPT, loadAgentPrompt, resetAgentPrompt } from '@/src/config/agentPrompt';
 import { validateAgentPromptEdit } from '@/src/lib/safety';
 
 interface ChatViewProps {
@@ -19,8 +18,8 @@ export default function ChatView({ conversationId }: ChatViewProps) {
     activeConversation,
     handleSendMessage,
     isStreaming,
-    agentPrompt,
-    setAgentPrompt,
+    userInstructions,
+    setUserInstructions,
   } = useAgent();
   const setActiveConversation = useChatStore((state) => state.setActiveConversation);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -30,17 +29,12 @@ export default function ChatView({ conversationId }: ChatViewProps) {
   const [validationWarnings, setValidationWarnings] = useState<string[]>([]);
 
   useEffect(() => {
-    const storedPrompt = loadAgentPrompt();
-    setAgentPrompt(storedPrompt);
-  }, [setAgentPrompt]);
-
-  useEffect(() => {
     if (editingPrompt) {
-      setEditorValue(agentPrompt);
+      setEditorValue(userInstructions);
       setValidationErrors([]);
       setValidationWarnings([]);
     }
-  }, [editingPrompt, agentPrompt]);
+  }, [editingPrompt, userInstructions]);
 
   useEffect(() => {
     if (conversationId) {
@@ -55,16 +49,15 @@ export default function ChatView({ conversationId }: ChatViewProps) {
   }, [activeConversation?.messages, isStreaming]);
 
   const togglePromptEditor = () => setEditingPrompt((s) => !s);
-  const handleResetPrompt = () => {
-    resetAgentPrompt();
-    setAgentPrompt(DEFAULT_AGENT_PROMPT);
-    setEditorValue(DEFAULT_AGENT_PROMPT);
+  const handleClearInstructions = () => {
+    setUserInstructions('');
+    setEditorValue('');
     setValidationErrors([]);
     setValidationWarnings([]);
   };
 
-  const handleSavePrompt = () => {
-    const { valid, errors, warnings } = validateAgentPromptEdit(agentPrompt, editorValue);
+  const handleSaveInstructions = () => {
+    const { valid, errors, warnings } = validateAgentPromptEdit('', editorValue);
     setValidationErrors(errors);
     setValidationWarnings(warnings);
 
@@ -72,7 +65,7 @@ export default function ChatView({ conversationId }: ChatViewProps) {
       return;
     }
 
-    setAgentPrompt(editorValue);
+    setUserInstructions(editorValue);
     setEditingPrompt(false);
   };
 
@@ -82,7 +75,7 @@ export default function ChatView({ conversationId }: ChatViewProps) {
         <h2 className="font-semibold text-lg">Chat</h2>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={togglePromptEditor}>
-            {editingPrompt ? 'Close' : 'Edit Prompt'}
+            {editingPrompt ? 'Close' : 'Customize Assistant'}
           </Button>
         </div>
       </header>
@@ -90,13 +83,13 @@ export default function ChatView({ conversationId }: ChatViewProps) {
       {editingPrompt && (
         <div className="p-4 border-b border-border bg-muted">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-            <p className="text-sm font-medium text-foreground">Agent prompt</p>
+            <p className="text-sm font-medium text-foreground">Additional instructions</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={handleResetPrompt}>
-                Reset prompt
+              <Button variant="outline" size="sm" onClick={handleClearInstructions}>
+                Clear
               </Button>
-              <Button variant="primary" size="sm" onClick={handleSavePrompt}>
-                Save prompt
+              <Button variant="primary" size="sm" onClick={handleSaveInstructions}>
+                Save
               </Button>
             </div>
           </div>
@@ -104,7 +97,7 @@ export default function ChatView({ conversationId }: ChatViewProps) {
           <textarea
             value={editorValue}
             onChange={(e) => setEditorValue(e.target.value)}
-            placeholder="Agent system prompt"
+            placeholder="Add extra instructions for the assistant (optional)"
             className="w-full min-h-[140px] p-2 rounded border border-border bg-background text-foreground"
           />
 
